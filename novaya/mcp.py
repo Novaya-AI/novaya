@@ -15,8 +15,8 @@ import sys
 import uuid
 from pathlib import Path
 
-from . import (__version__, adapters, catalog, credentials, service, sync,
-               transport, workspace)
+from . import (__version__, adapters, catalog, credentials, mode, service,
+               sovereign_transport, sync, transport, workspace)
 
 # The handshake revisions this server speaks, newest first. 2026-07-28 is not
 # here: it drops `initialize` for per-request metadata, which this loop does not
@@ -63,7 +63,10 @@ class Server:
     def __init__(self):
         self._schemas = None
         self._tools_changed = False
-        self._codebase = workspace.codebase_for(LAUNCH_CWD)
+        self._mode = mode.selected(LAUNCH_CWD)
+        self._codebase = (mode.codebase_for(LAUNCH_CWD) or str(workspace.root_for(LAUNCH_CWD))
+                          if self._mode == mode.SOVEREIGN
+                          else workspace.codebase_for(LAUNCH_CWD))
         # One process, one agent session.
         transport.SESSION["id"] = uuid.uuid4().hex
 
@@ -89,23 +92,41 @@ class Server:
 
     def instructions(self) -> str:
         """Method, preferred from the server -- see LAW 22."""
-        served = str((catalog.cached().get("guidance") or "")).strip()
-        return served or FALLBACK_INSTRUCTIONS
+        doc = (sovereign_transport.cached_catalog() if self._mode == mode.SOVEREIGN
+               else catalog.cached())
+        served = str((doc.get("guidance") or "")).strip()
+        if served:
+            return served
+        if self._mode == mode.SOVEREIGN:
+            return FALLBACK_INSTRUCTIONS + (
+                " Sovereign mode: graph tools run only on the authenticated local runtime. "
+                "A missing index or runtime is a local error; never use a hosted fallback. "
+                "Index locally with `novgraph install sovereign`. "
+                "Browser pairing is unnecessary for MCP.")
+        return FALLBACK_INSTRUCTIONS
 
     def schemas(self):
         """Live if reachable, cached otherwise. LAW 18: never an empty list."""
         if self._schemas is not None:
             return self._schemas
-        key = credentials.load()
-        if key:
+        if self._mode == mode.SOVEREIGN:
             try:
-                self._schemas = _schemas(sync.refresh(key))
+                self._schemas = _schemas(sovereign_transport.catalog())
                 return self._schemas
             except transport.ApiError as exc:
-                self._note("catalog unavailable (" + exc.message + "); using cache")
-        cached = _schemas(catalog.cached())
+                self._note("local catalog unavailable (" + exc.message + "); using cache")
+            cached = _schemas(sovereign_transport.cached_catalog())
+        else:
+            key = credentials.load()
+            if key:
+                try:
+                    self._schemas = _schemas(sync.refresh(key))
+                    return self._schemas
+                except transport.ApiError as exc:
+                    self._note("catalog unavailable (" + exc.message + "); using cache")
+            cached = _schemas(catalog.cached())
         if not cached:
-            self._note("no tool catalog. Run: novgraph install <KEY>")
+            self._note("no tool catalog for the selected mode")
         # Not cached in memory: a client started a second before `install`
         # would otherwise serve the empty list for its whole life.
         return cached
@@ -116,17 +137,25 @@ class Server:
             return ("No Novayagraph API key on this machine. Run `novgraph install "
                     "<KEY>` with a key from https://app.trynovaya.com."), True
         args = dict(args or {})
+        if (self._mode == mode.SOVEREIGN and
+                name.removeprefix("novgraph_").removeprefix("codewiki_") == "index"):
+            args.setdefault("root", self._codebase)
         if not args.get("codebase") and self._codebase:
             args["codebase"] = self._codebase
         try:
-            result = transport.call(key, name, args)
+            result = (sovereign_transport.call(name, args)
+                      if self._mode == mode.SOVEREIGN
+                      else transport.call(key, name, args))
         except transport.ApiError as exc:
             if exc.is_auth:
+                if self._mode == mode.SOVEREIGN:
+                    return ("The local Sovereign runtime rejected this installation's "
+                            "pairing token. Restart or reinstall the local runtime."), True
                 return ("Novayagraph rejected this machine's key: " + exc.message
                         + " Re-run `novgraph install <KEY>`; retrying will not "
                           "help."), True
             return "Novayagraph call failed: " + exc.message, True
-        if catalog.sync_if_stale(key):
+        if self._mode == mode.HOSTED and catalog.sync_if_stale(key):
             sync.resync()
             # The session's tool list was read at start; drop it and say so,
             # or the agent keeps calling with the old descriptions until restart.

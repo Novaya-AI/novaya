@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import adapters, catalog, commands, docs, workspace
+from . import adapters, catalog, commands, docs, workspace, mode, sovereign_transport
 
 
 def refresh(key: str) -> dict:
@@ -31,10 +31,16 @@ def resync(cat: dict | None = None) -> int:
     """Rewrite what changed. Returns how many files were written."""
     try:
         cat = cat or catalog.cached()
-        specs = commands.served(cat)
         changed = 0
-        for root, _ in workspace.bound_roots():
-            changed += _repository(Path(root), cat, specs)
+        roots = {Path(root) for root, _ in workspace.bound_roots()}
+        roots.update(root for root, _ in mode.bound_roots())
+        for root in roots:
+            local = mode.configured(root) == mode.SOVEREIGN
+            served_local = (cat.get("service") or {}).get("mode") == "sovereign"
+            chosen = (cat if served_local else sovereign_transport.cached_catalog()) if local else (
+                catalog.cached() if served_local else cat)
+            if chosen:
+                changed += _repository(root, chosen, commands.served(chosen))
         return changed
     except Exception:
         return 0

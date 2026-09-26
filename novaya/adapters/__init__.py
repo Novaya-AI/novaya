@@ -41,7 +41,7 @@ def looks_like_an_agent(token: str) -> bool:
     """Does this argument look like a client name rather than an API key?
 
     Used ONLY to catch `novgraph install claude` and redirect it. The positional
-    on `install` is a key and nothing else -- see LAW 30.
+    on `install` is a key after the Sovereign selector has been handled.
     """
     token = (token or "").strip()
     if not token or len(token) > 24:

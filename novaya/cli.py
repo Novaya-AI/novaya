@@ -10,15 +10,20 @@ are taken on PyPI by unrelated live projects -- build.md, LAW 1.
 from __future__ import annotations
 
 import argparse
+import getpass
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
 import sys
+import time
+import warnings
 from pathlib import Path
 
 from . import (__version__, adapters, catalog, commands, credentials, docs,
-               doctor, service, sync, transport, workspace)
+               doctor, mode, service, sovereign_transport, sync, transport,
+               workspace)
 
 APP_URL = "https://app.trynovaya.com"
 
@@ -67,8 +72,15 @@ def api_failure(exc: transport.ApiError) -> int:
             + " (Manage keys) and run: novgraph install <KEY>\n"
             "  Retrying with the same key will not help.\n")
     elif exc.status == 0:
-        sys.stderr.write("  The API could not be reached. Check the network, "
-                         "then try again.\n")
+        try:
+            local = mode.selected() == mode.SOVEREIGN
+        except mode.ModeError:
+            local = False
+        if local:
+            sys.stderr.write("  Check the local Sovereign runtime and try again.\n")
+        else:
+            sys.stderr.write("  The API could not be reached. Check the network, "
+                             "then try again.\n")
     return 2
 
 
@@ -82,13 +94,20 @@ def read_key(argument: str) -> str:
 
 
 def cmd_install(args) -> int:
-    # THE POSITIONAL IS A KEY. `novgraph install claude` is refused rather than
+    # `sovereign` selects local setup; every other positional is a key.
+    # `novgraph install claude` is refused rather than
     # guessed, because it does not describe what it would do -- it installs
     # nothing named claude, it registers a client that is already installed.
     # An agent handed that line can reasonably decide the user wants Claude
     # Code installed. `novgraph wire claude` is the command, and it is not part
     # of setup: `install` already wires everything it detects.
-    supplied_key = read_key(args.key or "")
+    argument = (args.key or "").strip()
+    local_setup = argument.lower() in ("sovereign", "soverign")
+    explicit_mode = getattr(args, "mode", "") or mode.override()
+    if local_setup and explicit_mode == mode.HOSTED:
+        sys.stderr.write("novgraph: `install sovereign` conflicts with --mode hosted\n")
+        return 2
+    supplied_key = "" if local_setup else read_key(argument)
     if supplied_key and adapters.looks_like_an_agent(supplied_key):
         sys.stderr.write(
             "novgraph: `install` takes an API key, not a client name.\n"
@@ -98,6 +117,14 @@ def cmd_install(args) -> int:
         return 2
 
     root = workspace.root_for(Path(args.root) if args.root else None)
+    try:
+        chosen = (mode.SOVEREIGN if local_setup else explicit_mode
+                  or (mode.HOSTED if supplied_key else mode.selected(root)))
+    except mode.ModeError as exc:
+        sys.stderr.write("novgraph: " + str(exc) + "\n")
+        return 2
+    if chosen == mode.SOVEREIGN:
+        return _install_sovereign(args, root, supplied_key)
     out("novgraph " + __version__ + "  --  setting up " + str(root))
 
     # 1. the credential -------------------------------------------------------
@@ -130,6 +157,7 @@ def cmd_install(args) -> int:
         served = sync.refresh(key)
     except transport.ApiError as exc:
         return api_failure(exc)
+    mode.configure(mode.HOSTED, root)
     out(transport.base_url() + " -- " + str(len(catalog.tools(served)))
         + " tools cached")
 
@@ -192,8 +220,9 @@ def cmd_install(args) -> int:
             + ".  Force one with --agent <name>.")
     for adapter in chosen:
         out(adapter.name + ":")
-        result = adapter.wire(root, codebase, with_mcp=not server_problem,
-                              specs=commands.served(served))
+        with mode.bound(mode.HOSTED):
+            result = adapter.wire(root, codebase, with_mcp=not server_problem,
+                                  specs=commands.served(served))
         for action in result.actions:
             out("  " + action)
         for warning in result.warnings:
@@ -232,6 +261,106 @@ def cmd_install(args) -> int:
     return 0
 
 
+def _ensure_sovereign_runtime() -> bool:
+    try:
+        sovereign_transport.request("GET", "/v1/status")
+        return True
+    except transport.ApiError:
+        pass
+    if importlib.util.find_spec("sovereign_runtime") is None:
+        return False
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform.startswith("win") else 0
+    try:
+        subprocess.Popen([sys.executable, "-m", "sovereign_runtime"],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, creationflags=flags)
+    except OSError:
+        return False
+    for _ in range(30):
+        time.sleep(0.1)
+        try:
+            sovereign_transport.request("GET", "/v1/status")
+            return True
+        except transport.ApiError:
+            pass
+    return False
+
+
+def _install_sovereign(args, root: Path, supplied_key: str) -> int:
+    if os.environ.get("NOVGRAPH_API_BASE", "").strip():
+        sys.stderr.write("novgraph: NOVGRAPH_API_BASE conflicts with sovereign mode\n")
+        return 2
+    if supplied_key:
+        credentials.store(supplied_key)
+    key = credentials.load()
+    if not key:
+        if not sys.stdin.isatty():
+            sys.stderr.write("novgraph: sign in at " + APP_URL + " (Manage keys).\n"
+                             "  Store the account key with `novgraph key -`, then run "
+                             "`novgraph install sovereign`.\n")
+            return 2
+        out("Sign in at " + APP_URL + " -> Manage keys to get your account key.")
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", getpass.GetPassWarning)
+                key = getpass.getpass("Novaya account key (hidden): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            sys.stderr.write("\nnovgraph: account authentication cancelled\n")
+            return 2
+        except getpass.GetPassWarning:
+            sys.stderr.write("novgraph: this terminal cannot hide key input. "
+                             "Use `novgraph key -`, then `novgraph install sovereign`.\n")
+            return 2
+        if not key:
+            sys.stderr.write("novgraph: an account key is required for Sovereign setup\n")
+            return 2
+        credentials.store(key)
+    # Account validation sends no repository name, path, query or graph data.
+    try:
+        entitlement = transport.request(key, "GET", "/v1/entitlements")
+    except transport.ApiError as exc:
+        if exc.is_auth:
+            sys.stderr.write("novgraph: " + exc.message + "\n"
+                             "  Get an account key at " + APP_URL + " (Manage keys), "
+                             "store it with `novgraph key -`, then run "
+                             "`novgraph install sovereign`.\n")
+            return 2
+        return api_failure(exc)
+    if not _ensure_sovereign_runtime():
+        sys.stderr.write("novgraph: the private Sovereign runtime is not installed "
+                         "or cannot start on this device\n")
+        return 2
+    try:
+        served = sovereign_transport.catalog()
+        indexed = sovereign_transport.call("novgraph_index", {"root": str(root)})
+    except transport.ApiError as exc:
+        return api_failure(exc)
+    mode.configure(mode.SOVEREIGN, root)
+    mode.bind_codebase(root, str(root))
+    out("novgraph " + __version__ + "  --  Sovereign setup for " + str(root))
+    out("account plan: " + str(entitlement.get("plan") or "free"))
+    out(str(indexed.get("text") or "indexed locally"))
+    out(str(len(catalog.tools(served))) + " local tools available")
+    chosen, unknown = adapters.resolve(args.agent)
+    for name in unknown:
+        out("no adapter for '" + name + "'")
+    problem = adapters.probe_server()
+    if problem:
+        out("MCP handshake failed: " + problem)
+    for adapter in chosen:
+        with mode.bound(mode.SOVEREIGN):
+            result = adapter.wire(root, str(root), with_mcp=not problem,
+                                  specs=commands.served(served))
+        for action in result.actions:
+            out(adapter.name + ": " + action)
+        for warning in result.warnings:
+            out(adapter.name + ": WARNING: " + warning)
+    for path, state in docs.write_all(root, served, str(root), ""):
+        out(state + ": " + str(Path(path).relative_to(root)))
+    out("Graph data stays in the local Sovereign runtime.")
+    return 0
+
+
 def cmd_wire(args) -> int:
     """Register Novayagraph with one already-installed client, or all of them.
 
@@ -245,7 +374,9 @@ def cmd_wire(args) -> int:
         sys.stderr.write("novgraph: no API key on this machine.\n"
                          "  Run: novgraph key <KEY>\n")
         return 2
-    codebase = workspace.codebase_for(root)
+    selected_mode = mode.selected(root)
+    codebase = (mode.codebase_for(root) if selected_mode == mode.SOVEREIGN
+                else workspace.codebase_for(root))
 
     problem = adapters.probe_server()
     if problem:
@@ -262,10 +393,13 @@ def cmd_wire(args) -> int:
             out("no supported client found on this machine.")
             out("Supported: " + ", ".join(adapters.SLUGS) + ".")
         return 1 if unknown else 0
+    served = (sovereign_transport.cached_catalog()
+              if selected_mode == mode.SOVEREIGN else catalog.cached())
     for adapter in chosen:
         out(adapter.name + ":")
-        result = adapter.wire(root, codebase, with_mcp=not problem,
-                              specs=commands.served(catalog.cached()))
+        with mode.bound(selected_mode):
+            result = adapter.wire(root, codebase, with_mcp=not problem,
+                                  specs=commands.served(served))
         for action in result.actions:
             out("  " + action)
         for warning in result.warnings:
@@ -337,7 +471,9 @@ def cmd_uninstall(args) -> int:
         target.rmdir()
     out("removed " + str(removed) + " file(s) from .novgraph/")
     workspace.forget(root)
-    if args.keep_key:
+    if mode.selected(root) == mode.SOVEREIGN:
+        out("Removed local integration files. Account credentials and local graph data were preserved.")
+    elif args.keep_key:
         out("kept this machine's API key (--keep-key)")
     else:
         gone = credentials.clear()
@@ -350,6 +486,34 @@ def cmd_uninstall(args) -> int:
 
 def cmd_doctor(args) -> int:
     root = workspace.root_for(Path(args.root) if args.root else None)
+    try:
+        if mode.selected(root) == mode.SOVEREIGN:
+            key = credentials.load()
+            checks = [doctor.Check("credential", doctor.OK if key else doctor.FAIL,
+                                   "Novaya account key present" if key else
+                                   "run novgraph install sovereign")]
+            try:
+                status = sovereign_transport.request("GET", "/v1/status")
+                checks.append(doctor.Check("local runtime", doctor.OK,
+                                           sovereign_transport.base_url()))
+                target = mode.codebase_for(root) or str(root)
+                registered = target in (status.get("roots") or [])
+                checks.append(doctor.Check("local index", doctor.OK if registered else doctor.FAIL,
+                                           target if registered else
+                                           "run novgraph install sovereign"))
+            except transport.ApiError as exc:
+                checks.append(doctor.Check("local runtime", doctor.FAIL, exc.message))
+            if args.json:
+                out(json.dumps({"root": str(root), "mode": "sovereign",
+                                "checks": [c.as_dict() for c in checks]}, indent=2))
+            else:
+                out("novgraph " + __version__ + "  --  Sovereign  --  " + str(root))
+                for check in checks:
+                    out(str(check))
+            return 1 if doctor.failed(checks) else 0
+    except mode.ModeError as exc:
+        sys.stderr.write("novgraph: " + str(exc) + "\n")
+        return 2
     checks, root = doctor.run(root, deep=not args.quick)
     if args.json:
         out(json.dumps({"root": str(root),
@@ -434,14 +598,15 @@ def cmd_upgrade(args) -> int:
         return subprocess.run(argv).returncode
 
     rule("Repositories")
-    roots = workspace.bound_roots()
+    roots = {str(root): (root, codebase) for root, codebase in workspace.bound_roots()}
+    roots.update({str(root): (root, codebase) for root, codebase in mode.bound_roots()})
     if not roots:
         out("no repositories bound on this machine yet.")
         out("Run `novgraph install <KEY>` inside one.")
         return 0
     failures = 0
     shim = shutil.which("novgraph")
-    for root, codebase in roots:
+    for root, codebase in roots.values():
         out("")
         out(str(root) + ("  (" + codebase + ")" if codebase else ""))
         argv = ([shim] if shim else [sys.executable, "-m", "novaya"]) + \
@@ -472,10 +637,19 @@ def cmd_mcp(args) -> int:
 
 def resolve_codebase(args) -> str:
     explicit = getattr(args, "codebase", "") or ""
-    return explicit.strip() or workspace.codebase_for()
+    if explicit.strip():
+        return explicit.strip()
+    if mode.selected() == mode.SOVEREIGN:
+        return mode.codebase_for() or str(workspace.root_for())
+    return workspace.codebase_for()
 
 
 def run_tool(name: str, payload: dict, args) -> int:
+    try:
+        selected = mode.selected()
+    except mode.ModeError as exc:
+        sys.stderr.write("novgraph: " + str(exc) + "\n")
+        return 2
     key = credentials.load()
     if not key:
         sys.stderr.write(
@@ -484,12 +658,22 @@ def run_tool(name: str, payload: dict, args) -> int:
             "      novgraph install <KEY>\n")
         return 2
     codebase = resolve_codebase(args)
-    if codebase:
+    if codebase and name.removeprefix("novgraph_").removeprefix("codewiki_") != "index":
         payload.setdefault("codebase", codebase)
     try:
-        result = transport.call(key, name, payload)
+        if selected == mode.SOVEREIGN:
+            if name.removeprefix("novgraph_").removeprefix("codewiki_") == "index":
+                payload.setdefault("root", str(workspace.root_for()))
+            result = sovereign_transport.call(name, payload)
+        else:
+            result = transport.call(key, name, payload)
     except transport.ApiError as exc:
         return api_failure(exc)
+    if selected == mode.SOVEREIGN:
+        if name.removeprefix("novgraph_").removeprefix("codewiki_") == "index":
+            root = Path(payload["root"]).resolve()
+            mode.bind_codebase(root, str(root))
+        return render(result, getattr(args, "as_json", False))
     code = render(result, getattr(args, "as_json", False))
     # The envelope rode in on that call. Refresh only if the surface moved,
     # and mention an upgrade at most once a day.
@@ -505,7 +689,20 @@ def add_graph_verbs(sub) -> int:
     A tool added on the server becomes a command at the next `novgraph install`,
     with no client release and no list here to fall out of step.
     """
-    tools = catalog.tools()
+    try:
+        selected = mode.selected()
+    except mode.ModeError:
+        selected = mode.HOSTED
+    if selected == mode.SOVEREIGN:
+        doc = sovereign_transport.cached_catalog()
+        if not doc:
+            try:
+                doc = sovereign_transport.catalog()
+            except transport.ApiError:
+                doc = {}
+        tools = catalog.tools(doc)
+    else:
+        tools = catalog.tools()
     for tool in tools:
         node = sub.add_parser(tool.verb, help=tool.summary,
                               description=tool.description)
@@ -562,6 +759,38 @@ def cmd_call(args) -> int:
     return run_tool(args.tool, payload, args)
 
 
+def cmd_pair(args) -> int:
+    try:
+        grant = sovereign_transport.request("POST", "/v1/pairing", {})
+    except transport.ApiError as exc:
+        return api_failure(exc)
+    out("Open " + grant["origin"] + " -> Sovereign -> Connect device.")
+    out("This code grants read access to the repositories currently registered on this device.")
+    out("Paste this single-use code within 5 minutes (browser session lasts 8 hours):")
+    out(grant["code"])
+    return 0
+
+
+def cmd_mode(args) -> int:
+    root = workspace.root_for(Path(args.root) if args.root else None)
+    if args.value:
+        mode.configure(args.value, root, default=args.default)
+    try:
+        chosen = mode.selected(root)
+    except mode.ModeError as exc:
+        sys.stderr.write("novgraph: " + str(exc) + "\n")
+        return 2
+    out(chosen + "  --  " + str(root))
+    if chosen == mode.SOVEREIGN:
+        try:
+            out("graph backend: " + sovereign_transport.base_url())
+            served = sovereign_transport.catalog()
+            out(str(len(catalog.tools(served))) + " local tools available")
+        except transport.ApiError as exc:
+            out("local runtime unavailable: " + exc.message)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="novgraph",
@@ -572,8 +801,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="cmd")
 
     p = sub.add_parser("install", help="set this machine up: credential, files, agents")
-    p.add_argument("key", nargs="?", default="", metavar="KEY",
-                   help="API key from " + APP_URL + " (Manage keys). Use - to "
+    p.add_argument("key", nargs="?", default="", metavar="KEY|sovereign",
+                   help="sovereign for local setup, or a Hosted API key from " + APP_URL + " (Manage keys). Use - to "
                         "read it from stdin. Omit to re-run setup with the key "
                         "already stored.")
     p.add_argument("--agent", action="append", default=[],
@@ -583,6 +812,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--codebase", default="",
                    help="bind this checkout to a codebase name explicitly")
     p.add_argument("--root", default="", help="set up a different directory")
+    p.add_argument("--mode", choices=mode.MODES, default="",
+                   help="run the graph on Novaya or on this device")
     p.set_defaults(func=cmd_install)
 
     p = sub.add_parser("wire", help="register Novayagraph with one coding client")
@@ -624,6 +855,16 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("mcp", help="run the MCP server (clients launch this)")
     p.set_defaults(func=cmd_mcp)
 
+    p = sub.add_parser("mode", help="show or select the graph execution mode")
+    p.add_argument("value", nargs="?", choices=mode.MODES)
+    p.add_argument("--root", default="")
+    p.add_argument("--default", action="store_true",
+                   help="set the default for newly configured workspaces")
+    p.set_defaults(func=cmd_mode)
+
+    p = sub.add_parser("pair", help="pair the hosted Sovereign dashboard with this device")
+    p.set_defaults(func=cmd_pair)
+
     add_graph_verbs(sub)
 
     p = sub.add_parser("call", help="call any tool by name, including a new one")
@@ -647,17 +888,50 @@ def _utf8_console():
 
 
 SETUP_COMMANDS = ("install", "wire", "key", "doctor", "adapters", "uninstall",
-                  "mcp", "call", "upgrade")
+                  "mcp", "call", "upgrade", "mode", "pair")
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Preserve explicit mode flags in previously registered MCP launchers.
+    if argv and (argv[0] == "--mode" or argv[0].startswith("--mode=")):
+        prefix = argparse.ArgumentParser(add_help=False)
+        prefix.add_argument("--mode", choices=mode.MODES, required=True)
+        count = 2 if argv[0] == "--mode" else 1
+        choice = prefix.parse_args(argv[:count])
+        with mode.bound(choice.mode):
+            return _main(argv[count:])
+    return _main(argv)
+
+
+def _main(argv) -> int:
     _utf8_console()
     argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        selected = mode.selected()
+    except mode.ModeError as exc:
+        sys.stderr.write("novgraph: " + str(exc) + "\n")
+        return 2
+    if selected == mode.SOVEREIGN:
+        local_doc = sovereign_transport.cached_catalog()
+        if not local_doc:
+            try:
+                local_doc = sovereign_transport.catalog()
+            except transport.ApiError:
+                local_doc = {}
+        available = catalog.tools(local_doc)
+    else:
+        available = catalog.tools()
     if (argv and not argv[0].startswith("-")
-            and argv[0] not in SETUP_COMMANDS and not catalog.tools()):
-        sys.stderr.write(
-            "novgraph: no tool catalog on this machine yet -- the verbs come "
-            "from the server.\n  Run: novgraph install <KEY>\n")
+            and argv[0] not in SETUP_COMMANDS and not available):
+        if selected == mode.SOVEREIGN:
+            sys.stderr.write(
+                "novgraph: no local tool catalog yet.\n"
+                "  Start the Sovereign runtime and run `novgraph mode`.\n")
+        else:
+            sys.stderr.write(
+                "novgraph: no tool catalog on this machine yet -- the verbs "
+                "come from the server.\n  Run: novgraph install <KEY>\n")
         return 2
     parser = build_parser()
     args = parser.parse_args(argv)

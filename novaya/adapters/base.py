@@ -62,10 +62,12 @@ def mcp_command() -> list:
     """How a client launches our server. The shim, ABSOLUTE: a client spawns
     MCP servers from its own environment, which often has no ~/.local/bin."""
     shim = shutil.which("novgraph")
+    from .. import mode
+    flags = ["--mode", mode.selected()]
     if shim:
-        return [str(Path(shim).resolve()), "mcp"]
+        return [str(Path(shim).resolve()), *flags, "mcp"]
     # A checkout, or a PATH we cannot see. The module needs no shim.
-    return [sys.executable, "-m", "novaya", "mcp"]
+    return [sys.executable, "-m", "novaya", *flags, "mcp"]
 
 
 def home() -> Path:

@@ -19,12 +19,21 @@ not provider billing or a universal result against grep. Read the
 
 This repository is the client only — auth, agent detection, MCP registration
 and request transport. Python 3.11+, standard library, **no dependencies, no
-engine**. Indexing, storage and retrieval run on Novaya's servers.
+engine**. In Hosted mode, indexing, storage and retrieval run on Novaya's servers.
 
 ```sh
 uv tool install novaya      # the PyPI package is `novaya`
 novgraph install <KEY>      # generate a key at https://app.trynovaya.com
 ```
+
+Sovereign setup in development uses the same client: `novgraph install sovereign`
+inside your checkout. It reuses your saved account key or prompts with hidden
+input, indexes locally and installs the same agent skills and MCP tools.
+The private local runtime is distributed separately and is not included in
+this public client wheel. Automatic runtime delivery is still pending; this
+command currently requires a running or importable private runtime. The
+released flow will use `uv tool install novaya` followed by this single setup
+command. Hosted setup remains `novgraph install <KEY>`.
 
 `install` detects every supported agent on the machine, registers the MCP
 server, writes a pointer into each agent's instruction file, adds a
@@ -99,6 +108,7 @@ The hosted service maintains the graph as the repository evolves.
 
 ```
 novgraph install <KEY>     set up this machine and repository, then verify
+novgraph install sovereign  select local setup (matching private runtime required)
 novgraph install -         read the key from stdin
 novgraph doctor            re-run every check; non-zero exit on failure
 novgraph doctor --json     same, machine-readable

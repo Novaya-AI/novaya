@@ -37,6 +37,13 @@ def dir_for(root: Path) -> Path:
     return Path(root) / DIR_NAME
 
 
+def _catalog_base(cat: dict) -> str:
+    if (cat.get("service") or {}).get("mode") == "sovereign":
+        from . import sovereign_transport
+        return sovereign_transport.base_url()
+    return transport.base_url()
+
+
 # -- the pointer block --------------------------------------------------------
 
 def pointer_block(codebase: str = "") -> str:
@@ -187,6 +194,13 @@ def rules_md(cat: dict | None = None) -> str:
     shipped its own copy freezes our judgement at install time.
     """
     served = str((cat or {}).get("guidance") or "").strip()
+    if not served and ((cat or {}).get("service") or {}).get("mode") == "sovereign":
+        served = RULES.split("## When it does not answer")[0].replace(
+            "A hosted knowledge graph", "An on-device knowledge graph") + (
+            "## When it does not answer\n\n"
+            "Use `novgraph doctor` to check the local runtime. Index this checkout "
+            "with `novgraph install sovereign`. Graph tools run locally; "
+            "never fall back to hosted graph requests.\n")
     return GENERATED_HEADER + "\n\n" + (served or RULES)
 
 
@@ -199,7 +213,7 @@ def skills_md(cat: dict) -> str:
         "",
         "# Novayagraph tools",
         "",
-        "Generated from `GET " + transport.base_url() + "/v1/tools`, so this list"
+        "Generated from `GET " + _catalog_base(cat) + "/v1/tools`, so this list"
         " is what",
         "the server serves -- not a copy of it that can drift.",
         "",
@@ -262,7 +276,7 @@ def blueprint_md(cat: dict, codebase: str, origin: str = "") -> str:
     ]
     if origin:
         lines.append("| Origin | " + origin + " |")
-    lines.append("| API | " + transport.base_url() + " |")
+    lines.append("| API | " + _catalog_base(cat) + " |")
     lines.append("")
 
     if codebase:
@@ -272,6 +286,10 @@ def blueprint_md(cat: dict, codebase: str, origin: str = "") -> str:
             "for you.",
             "",
         ]
+    elif (cat.get("service") or {}).get("mode") == "sovereign":
+        lines += ["**This repository is not indexed yet.** Run",
+                  "`novgraph install sovereign` inside this checkout, then",
+                  "`novgraph doctor` to verify the local runtime and index.", ""]
     else:
         lines += [
             "**This repository is not indexed yet.** Connect it at",
