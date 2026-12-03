@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Novaya">
+  <!-- Vector of logo.png. Geometry measured from the raster rather than eyeballed:
+       on a 1254px canvas the ring radius is 207px, the core 103.5px (0.500 R), the
+       four nodes 35.5px (0.171 R), and the ring stroke 26.5px (0.128 R). Rescaled
+       to R=9 here, which is what the previous mark used.
+
+       Three deliberate corrections to the raster, each easy to undo:
+       1. The raster ring is ~3% elliptical (rx 204, ry 211). A logo should be
+          circular, so this is a true circle.
+       2. The raster mark sits ~4px above centre. Centred here.
+       3. The raster mark fills only 39% of its canvas. Kept as-is that padding
+          would draw an ~8px mark inside the nav's 22px box, so it fills the
+          viewBox instead.
+
+       The ground is TRANSPARENT, not the raster's black square. On a dark page
+       this renders identically to logo.png; on a light page the mark inverts to
+       black rather than stamping a black tile into a white nav. currentColor is
+       the primary path, so an inlined copy follows the site's own theme toggle;
+       the media queries only cover <img> and favicon use, where nothing is
+       inherited to take colour from. -->
+  <style>
+    .mark { fill: currentColor; stroke: currentColor; }
+    @media (prefers-color-scheme: dark)  { .mark { fill: #ffffff; stroke: #ffffff; } }
+    @media (prefers-color-scheme: light) { .mark { fill: #000000; stroke: #000000; } }
+  </style>
+  <g class="mark">
+    <circle cx="16" cy="16" r="4.5" stroke="none"/>
+    <circle cx="16" cy="16" r="9" fill="none" stroke-width="1.15"/>
+    <circle cx="7"  cy="16" r="1.55" stroke="none"/>
+    <circle cx="25" cy="16" r="1.55" stroke="none"/>
+    <circle cx="16" cy="7"  r="1.55" stroke="none"/>
+    <circle cx="16" cy="25" r="1.55" stroke="none"/>
+  </g>
+</svg>

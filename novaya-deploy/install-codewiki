@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Retired. Codewiki is installed with `uv tool install novaya` now."""
+import sys
+
+sys.stderr.write(
+    "This installer is retired.\n"
+    "  Install the client:        uv tool install novaya\n"
+    "  Then, in your repository:  ngraph install <KEY>\n"
+    "  Get a key:                 https://app.trynovaya.com\n")
+sys.exit(1)

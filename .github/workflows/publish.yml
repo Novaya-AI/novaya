@@ -1,0 +1,32 @@
+name: Publish novgraph
+
+# Tag vX.Y.Z (matching novaya/__init__.py) to release. The wheel and sdist are
+# attached to the GitHub Release, which is all `uv tool install` needs. PyPI is
+# optional: configure a trusted publisher for this workflow on pypi.org and set
+# the repository variable PUBLISH_TO_PYPI to "true".
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Version matches the tag
+        run: |
+          v=$(python -c "import re;print(re.search(r'__version__\s*=\s*\"([^\"]+)\"', open('novaya/__init__.py').read()).group(1))")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != novaya $v"; exit 1; }
+      - run: uv build
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "novgraph ${GITHUB_REF_NAME#v}" --generate-notes
+      - name: PyPI
+        if: vars.PUBLISH_TO_PYPI == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1

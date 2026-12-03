@@ -1,0 +1,78 @@
+# The `novaya` distribution: the Novayagraph client, and nothing else in this repo.
+#
+# NAME. Bare `novgraph` on PyPI is an active network-modeling library (NetGraph)
+# and bare `codewiki` is an unrelated GraphRAG project. Both are maintained, so
+# neither is obtainable, and a user who guesses either one installs working
+# software that is not ours. The distribution is therefore `novaya` and the
+# command is `novgraph`; every document says `uv tool install novaya`.
+#
+# WHAT SHIPS. novaya/ plus the graph engine (core/novgraph*.py, stdlib only),
+# bundled under novaya/_engine. The gateway and the dashboard stay out.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "novaya"
+dynamic = ["version"]
+description = "Open-source code knowledge graph for coding agents, run locally: recorded intent, co-change context, ranked blast radius, architecture context, precise code discovery, continuous history, visible context accounting and freshness awareness."
+readme = "README.md"
+# 3.11 because tomllib is stdlib there. A lower floor would ship a
+# fallback branch nobody ever runs, and an unexercised path decays.
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Novaya" }]
+keywords = ["novgraph", "knowledge-graph", "coding-agents", "mcp", "recorded-intent", "co-change", "blast-radius", "architecture-context", "code-discovery", "continuous-history", "context-accounting", "freshness-awareness", "claude-code", "cursor"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Documentation",
+]
+# ONLY THE LANGUAGE GRAMMARS. The bundled engine parses everything but Python
+# with tree-sitter; without these it indexes Python alone and says nothing. All
+# ship prebuilt wheels, so installing needs no compiler.
+dependencies = [
+  "tree-sitter>=0.25.0",
+  "tree-sitter-javascript>=0.23.0",
+  "tree-sitter-typescript>=0.23.0",
+  "tree-sitter-go>=0.23.0",
+  "tree-sitter-rust>=0.23.0",
+  "tree-sitter-java>=0.23.0",
+  "tree-sitter-c>=0.23.0",
+  "tree-sitter-cpp>=0.23.0",
+  "tree-sitter-ruby>=0.23.0",
+]
+
+[project.urls]
+Homepage = "https://trynovaya.com"
+Dashboard = "https://app.trynovaya.com"
+
+[project.scripts]
+novgraph = "novaya.cli:main"
+
+[tool.hatch.version]
+path = "novaya/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["novaya"]
+
+# THE ENGINE SHIPS INSIDE THE CLIENT. Local mode (the default) runs it in
+# process, so `uv tool install novaya` is the whole install: no account, no
+# server. It goes under novaya/_engine, never as a top-level `core` package,
+# which would collide with any other distribution that picked the same name.
+[tool.hatch.build.targets.wheel.force-include]
+"packaging/engine_init.py" = "novaya/_engine/core/__init__.py"
+"core/novgraph.py" = "novaya/_engine/core/novgraph.py"
+"core/novgraph_tools.py" = "novaya/_engine/core/novgraph_tools.py"
+"core/novgraph_bridge.py" = "novaya/_engine/core/novgraph_bridge.py"
+"core/novgraph_summary.py" = "novaya/_engine/core/novgraph_summary.py"
+"core/novgraph_push.py" = "novaya/_engine/core/novgraph_push.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["novaya", "core/novgraph*.py", "packaging/engine_init.py",
+           "README.md", "LICENSE", "NOTICE"]

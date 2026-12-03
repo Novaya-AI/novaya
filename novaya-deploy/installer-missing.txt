@@ -1,0 +1,4 @@
+This installer is retired.
+  Install the client:        uv tool install novaya
+  Then, in your repository:  ngraph install <KEY>
+  Get a key:                 https://app.trynovaya.com

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Terms of Service — Novaya</title>
+  <meta name="description" content="The terms for using Novgraph, its hosted proprietary knowledge-graph service and Apache-2.0 distribution client, and the Nexus coding agent."/>
+  <link rel="canonical" href="https://trynovaya.com/terms.html"/>
+  <meta name="robots" content="index, follow"/>
+  <style>
+    :root{
+      --bg:#ffffff; --ink:#1d1d1f; --ink-mute:#6e6e73; --line:#d2d2d7;
+      --accent:#0066cc; --card:#f5f5f7;
+      --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+    }
+    @media (prefers-color-scheme:dark){
+      :root{ --bg:#000000; --ink:#f5f5f7; --ink-mute:#86868b; --line:#2a2a2e;
+             --accent:#2997ff; --card:#111111; }
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+      -webkit-font-smoothing:antialiased;line-height:1.6;letter-spacing:-0.01em}
+    .wrap{max-width:720px;margin:0 auto;padding:64px 24px 96px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
+    header a{color:var(--accent);text-decoration:none;font-size:14px}
+    .brand{font-weight:600;font-size:15px;color:var(--ink)}
+    h1{font-size:34px;font-weight:700;letter-spacing:-0.03em;margin:0 0 6px}
+    .eff{color:var(--ink-mute);font-size:14px;margin:0 0 40px}
+    h2{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:40px 0 12px}
+    p,li{font-size:16px;color:var(--ink)}
+    .mute{color:var(--ink-mute)}
+    ul{padding-left:22px}
+    li{margin:7px 0}
+    a.inline{color:var(--accent);text-decoration:none}
+    footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);
+      color:var(--ink-mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:0.9em;
+      background:var(--card);padding:1px 6px;border-radius:5px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="brand">Novaya <span class="mute">Novgraph and Nexus</span></span>
+      <a href="/">← Back to trynovaya.com</a>
+    </header>
+
+    <h1>Terms of Service</h1>
+    <p class="eff">Effective September 22, 2026</p>
+
+    <p>These Terms govern your use of <strong>Novgraph</strong>, the Novgraph client,
+    and <strong>Nexus</strong>, together the "Services", provided by Novaya ("we",
+    "us"). By accessing, installing, or using a Service, you agree to these Terms and
+    our <a class="inline" href="/privacy.html">Privacy Policy</a>. If you do not
+    agree, do not use the Services.</p>
+
+    <h2>1. What the Services are</h2>
+    <p><strong>Novgraph</strong> is a proprietary hosted knowledge-graph service for
+    codebases. It indexes repositories you authorize, produces a derived graph of
+    code structure and development history, and serves that graph to coding agents
+    through an API. The downloadable Novgraph client installs and connects that API
+    to supported agents.</p>
+    <p><strong>Nexus</strong> is a coding agent that can use Novgraph and third-party
+    models or services. Some Nexus data and actions remain on your device; hosted
+    features use Novaya's servers as described in the Privacy Policy.</p>
+
+    <h2>2. Accounts, keys, and costs</h2>
+    <ul>
+      <li>You are responsible for your Novaya account, Context API keys, model keys,
+        connected accounts, and activity performed through them. Keep credentials
+        confidential and revoke them if you believe they have been exposed.</li>
+      <li>You are responsible for charges from model providers, Git hosts, and other
+        services you connect. Novaya does not pay or resell those third-party costs.</li>
+      <li>Your use of a connected service remains subject to that provider's own terms
+        and policies.</li>
+    </ul>
+    <p>Novgraph offers Free, Plus, and Pro plans. Paid subscriptions are sold and
+    processed by <strong>Polar</strong>, our merchant of record. Polar presents the
+    final price, applicable taxes, payment terms, and receipt at checkout. Novaya does
+    not receive or store your complete payment-card number.</p>
+    <p>Monthly subscriptions are billed monthly. Annual subscriptions are billed once
+    in advance for a year and renew annually unless canceled. Hosted graph-call
+    allowances reset every 30 days from the account's usage-period anchor regardless
+    of whether payment is monthly or annual; unused calls do not roll over. You can
+    manage payment details, invoices, plan changes, and cancellation through the
+    billing portal. Cancellation stops renewal and paid access remains available until
+    the end of the paid subscription period. Any refund is handled through Polar and
+    Novaya subject to the checkout terms and applicable law; contact
+    <a class="inline" href="mailto:shourya@trynovaya.com">shourya@trynovaya.com</a>
+    for assistance.</p>
+
+    <h2>3. Repository authorization and processing</h2>
+    <p>You may connect only repositories and Git-host accounts that you are authorized
+    to access and process. You are responsible for ensuring that your use of the
+    Services does not violate an employer's, client's, contributor's, or other rights
+    holder's restrictions.</p>
+    <p><strong>Novaya does not retain your complete codebase as stored service
+    data.</strong> To build or refresh a graph, the indexing service may create a
+    temporary checkout of the authorized repository, read it, and delete the checkout
+    when the job ends, including when a job fails. When the dashboard displays an
+    individual file, that file is fetched from your Git host and passed through
+    without being retained as a source-code archive.</p>
+    <p>The hosted service retains the <strong>derived knowledge graph</strong>, which
+    can include file paths, symbol names and kinds, imports, calls, relationships,
+    generated summaries, commit identifiers and subjects, and reasoning recorded by
+    you or your agents. Summaries, commit messages, prompts, and recorded reasoning
+    can quote or describe parts of code. Further details are in the Privacy Policy.</p>
+
+    <h2>4. Your content and permission to process it</h2>
+    <p>You retain your rights in repositories, code, prompts, commit messages,
+    recorded reasoning, and other material you provide ("Your Content"). You grant
+    Novaya a limited, non-exclusive permission to access, process, transmit, and
+    create derived graph records from Your Content only as needed to operate, secure,
+    maintain, and improve the Services for you. This permission ends when the
+    associated data is deleted, except for limited records we must retain by law or
+    for security and dispute resolution.</p>
+    <p>You confirm that you have the rights and permissions needed to provide Your
+    Content and instruct us to process it. We do not acquire ownership of Your
+    Content, and we do not use one customer's content to improve another customer's
+    results.</p>
+
+    <h2>5. Acceptable use</h2>
+    <p>You agree not to use the Services to break the law, infringe others' rights,
+    gain unauthorized access to repositories or accounts, distribute harmful or
+    abusive content, interfere with service operation, evade limits, probe another
+    customer's data, or violate the terms of a connected provider. You may not copy,
+    reverse-engineer, or attempt to extract the proprietary hosted service except to
+    the extent applicable law expressly permits it.</p>
+
+    <h2>6. Proprietary service and open-source client</h2>
+    <p>The Novgraph client is distributed under the <strong>Apache License 2.0</strong>,
+    and that license governs your rights in the client source code. The client is
+    published to make installation, distribution, credential handling, agent wiring,
+    and API access inspectable and portable.</p>
+    <p>The Apache License does not apply to the hosted Novgraph knowledge-graph
+    service. Novaya retains all rights in the proprietary graph engine, schemas,
+    algorithms, infrastructure, service APIs, interfaces, and other hosted-service
+    technology, excluding Your Content and third-party materials.</p>
+
+    <h2>7. Graph and AI output — review before relying on it</h2>
+    <p>Knowledge-graph and AI outputs can be stale, incomplete, inferred, inaccurate,
+    or unsafe. Novgraph may miss dynamically constructed relationships, unsupported
+    languages, unpushed changes, or dependencies that cannot be derived from the
+    indexed repository. Impact analysis and token-saving measurements are aids, not
+    guarantees of completeness, correctness, cost reduction, or billing reduction.</p>
+    <p>Nexus and other agents can take actions at your direction. <strong>You are
+    responsible for reviewing generated output and actions before relying on
+    them</strong>, especially code you run, changes you deploy, and security,
+    financial, legal, or operational decisions.</p>
+
+    <h2>8. Third-party services</h2>
+    <p>The Services can connect to Git hosts, AI providers, and other services at your
+    direction. We are not responsible for their availability, output, fees, security,
+    or handling of data. Your relationship with each provider is governed by its own
+    terms and privacy policy.</p>
+
+    <h2>9. Availability, limits, and changes</h2>
+    <p>We may apply reasonable request, repository, storage, or usage limits; change
+    or discontinue features; and perform maintenance. Indexing and graph refreshes can
+    be delayed. We do not promise uninterrupted availability or that a graph will
+    always match the latest repository commit.</p>
+
+    <h2>10. Suspension, termination, and deletion</h2>
+    <p>You may stop using the Services, uninstall the client, revoke keys, disconnect
+    Git hosts, and request deletion of your account or hosted graph data. We may
+    suspend or terminate access when you breach these Terms, create security or legal
+    risk, exceed applicable limits, or use the Services in a way that could harm
+    Novaya, other users, or third parties.</p>
+
+    <h2>11. No warranty</h2>
+    <p>The Services are provided "as is" and "as available", without warranties of
+    any kind, whether express or implied, including merchantability, fitness for a
+    particular purpose, title, and non-infringement. We do not warrant that the
+    Services will be uninterrupted, error-free, secure, or accurate, or that they will
+    preserve data or identify every relevant code relationship.</p>
+
+    <h2>12. Limitation of liability</h2>
+    <p>To the maximum extent permitted by law, Novaya will not be liable for indirect,
+    incidental, special, consequential, exemplary, or punitive damages, or for loss
+    of code, data, credentials, profits, revenue, business, or goodwill, arising from
+    or related to the Services. This includes losses caused by generated output,
+    missed or incorrect dependencies, repository processing, indexing delays,
+    unauthorized use of your credentials, connected services, or third-party
+    providers. To the extent we are found liable, our total liability is limited to
+    the amount you paid Novaya for the Services in the twelve months before the claim,
+    which may be zero.</p>
+
+    <h2>13. Changes and contact</h2>
+    <p>We may update the Services and these Terms. Material changes take effect on the
+    updated effective date above and, where appropriate, will be noted in the product
+    or on this page. Continued use after the effective date means you accept the
+    revised Terms.</p>
+    <p>Questions about these Terms: <a class="inline" href="mailto:shourya@trynovaya.com">shourya@trynovaya.com</a>.<br/>
+    The Services are provided by Novaya, an independent software project (not a
+    registered company).</p>
+
+    <footer>
+      <span>© 2026 Novaya</span>
+      <span><a class="inline" href="/privacy.html">Privacy Policy</a> · <a class="inline" href="/">Home</a></span>
+    </footer>
+  </div>
+</body>
+</html>

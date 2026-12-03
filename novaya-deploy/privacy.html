@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Privacy Policy — Novaya</title>
+  <meta name="description" content="How Novaya handles repository access, temporary source processing, graph retention, telemetry, credentials, deletion and export for the hosted Novgraph service."/>
+  <link rel="canonical" href="https://trynovaya.com/privacy.html"/>
+  <meta name="robots" content="index, follow"/>
+  <style>
+    :root{
+      --bg:#ffffff; --ink:#1d1d1f; --ink-mute:#6e6e73; --line:#d2d2d7;
+      --accent:#0066cc; --card:#f5f5f7;
+      --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+    }
+    @media (prefers-color-scheme:dark){
+      :root{ --bg:#000000; --ink:#f5f5f7; --ink-mute:#86868b; --line:#2a2a2e;
+             --accent:#2997ff; --card:#111111; }
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+      -webkit-font-smoothing:antialiased;line-height:1.6;letter-spacing:-0.01em}
+    .wrap{max-width:720px;margin:0 auto;padding:64px 24px 96px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
+    header a{color:var(--accent);text-decoration:none;font-size:14px}
+    .brand{font-weight:600;font-size:15px;color:var(--ink)}
+    h1{font-size:34px;font-weight:700;letter-spacing:-0.03em;margin:0 0 6px}
+    .eff{color:var(--ink-mute);font-size:14px;margin:0 0 40px}
+    h2{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:40px 0 12px}
+    p,li{font-size:16px;color:var(--ink)}
+    .mute{color:var(--ink-mute)}
+    ul{padding-left:22px}
+    li{margin:7px 0}
+    .call{background:var(--card);border:1px solid var(--line);border-radius:14px;
+      padding:18px 20px;margin:24px 0}
+    .call strong{font-weight:600}
+    /* The summary. Everything in it is stated again, in full, further down —
+       it is a way into the policy, never a substitute for reading it. */
+    .call .lede{margin:0 0 14px}
+    .sum{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+    .sum li{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px;
+      align-items:baseline;font-size:15.5px}
+    .sum li::before{content:"—";color:var(--ink-mute)}
+    .sum b{font-weight:600}
+    .sum .said{color:var(--ink-mute)}
+    a.inline{color:var(--accent);text-decoration:none}
+    footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);
+      color:var(--ink-mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:0.9em;
+      background:var(--card);padding:1px 6px;border-radius:5px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="brand">Novaya <span class="mute">Novgraph</span></span>
+      <a href="/">← Back to trynovaya.com</a>
+    </header>
+
+    <h1>Privacy Policy</h1>
+    <p class="eff">Effective September 22, 2026</p>
+
+    <p>Novaya ("we", "us") makes <strong>Novgraph</strong>, a hosted context API that
+    turns a codebase into a queryable graph, and <strong>Nexus</strong>, a coding agent
+    built on it. This policy covers <code>trynovaya.com</code>,
+    <code>app.trynovaya.com</code>, <code>api.trynovaya.com</code>,
+    <code>login.trynovaya.com</code>, which handles sign-in and OAuth callbacks, the
+    downloadable Novgraph client, and the data processed through those services.</p>
+
+    <div class="call">
+      <p class="lede"><strong>The short version.</strong> Novgraph temporarily reads an
+      authorized remote repository to build a derived graph. Repository contents exist
+      in an ephemeral checkout while that job runs, then the checkout is deleted. The
+      hosted database retains the graph, not a source-code archive.</p>
+      <ul class="sum">
+        <li><span><b>The graph engine is hosted.</b>
+          <span class="said">The downloadable Apache-2.0 client connects an agent to
+          Novaya's proprietary API; self-hosting the graph engine is not offered today.</span></span></li>
+        <li><span><b>Source is processed temporarily.</b>
+          <span class="said">A runner clones the authorized repository, reads it, and
+          removes the checkout when the job finishes or fails. Indexing never writes
+          back; an agent run you start can push a new branch and open a pull
+          request.</span></span></li>
+        <li><span><b>The derived graph persists until deletion.</b>
+          <span class="said">It contains paths, symbols, relationships, summaries and
+          recorded reasoning, which can themselves reveal information about code.</span></span></li>
+        <li><span><b>Local-only indexing is not available.</b>
+          <span class="said">Unpushed and uncommitted work stays on your machine and is
+          outside the hosted graph.</span></span></li>
+        <li><span><b>Graph export and account export are separate.</b>
+          <span class="said">Each indexed codebase can be exported as a portable logical
+          graph. The account export contains account and inventory metadata.</span></span></li>
+        <li><span><b>Polar processes payments.</b>
+          <span class="said">We retain subscription status and provider identifiers,
+          not complete payment-card details.</span></span></li>
+      </ul>
+    </div>
+    <p class="mute" style="font-size:14px;margin:-8px 0 0">The sections below state
+    the current product boundaries. Where this summary and the detail differ, the
+    detail governs.</p>
+
+    <h2>Deployment and self-hosting</h2>
+    <p>Novgraph's knowledge-graph engine, indexing runner and Context API are hosted
+    by Novaya. The graph engine is proprietary and is <strong>not currently available
+    for customer self-hosting</strong>. The downloadable Novgraph client runs on your
+    machine only to store the Context API credential outside repositories, connect
+    supported coding agents, and relay their graph requests to the hosted API. It uses
+    Windows DPAPI, macOS Keychain or Linux libsecret where available, with a per-user
+    file restricted to that user as the fallback. Installing the client does not create
+    a local graph engine or a local index.</p>
+
+    <h2>Repository access and source processing</h2>
+    <p>Signing in and authorizing repository access are separate actions. Connecting
+    GitHub or GitLab opens that provider's own consent screen. Novgraph uses the grant
+    to list repositories, create or refresh a temporary checkout for indexing, read
+    repository history and files, and maintain a push webhook where supported.
+    <strong>Indexing never writes to your repository.</strong> It reads history and
+    files and changes nothing.</p>
+    <p><strong>A hosted agent run is the one feature that writes, and only when you
+    start one.</strong> A run edits files inside its own temporary checkout, pushes
+    those edits to a new branch it creates, and opens a pull or merge request for you to review.
+    It cannot do anything else to the repository: branch names are generated by
+    Novgraph and always begin with <code>nexus/</code>, a push to any other branch is
+    refused rather than merely discouraged, <code>--force</code> and
+    <code>--force-with-lease</code> are absent from the code entirely, and each branch
+    name carries a timestamp so one run cannot overwrite another's proposal. Novgraph
+    does not commit to your default branch, overwrite an existing branch, rewrite
+    history, or merge a pull request. Reviewing and merging stay with you.</p>
+    <p><strong>The provider scopes are broader than those operational actions.</strong>
+    GitHub's OAuth application requests <code>repo read:user</code>. GitHub's
+    <code>repo</code> OAuth scope can authorize both read and write access to private
+    repositories; GitHub does not offer this OAuth application a private-repository
+    read-only equivalent. GitLab requests <code>api read_repository</code>; the API
+    scope is used to manage the push hook. These credentials therefore should not be
+    described as technically read-only. Indexing uses them only to read; the write
+    described below is limited to a new branch and a pull or merge request. You can
+    revoke the grant at the provider at any time.</p>
+    <p>For indexing, the runner clones the authorized repository into temporary
+    filesystem space, reads it, and deletes the checkout when the job ends, including
+    when the job fails. Repository content is therefore transferred to and temporarily
+    present on Novaya infrastructure during indexing. It is not retained as a source
+    archive or written into the hosted graph database. If you have configured a model key
+    for relation enrichment, excerpts of that file text are also sent to your chosen
+    model provider during indexing; see Data policy. When the dashboard
+    opens one file, that path is fetched from the Git host and passed through without
+    application caching.</p>
+
+    <h2>Local repositories and repository writes</h2>
+    <p>Novgraph does <strong>not</strong> currently index a purely local repository
+    without transferring source or providing repository access. The hosted runner
+    indexes a connected GitHub or GitLab repository. Code that exists only in a local
+    working tree — including unpushed branches and uncommitted edits — stays on that
+    machine and is not included in the hosted graph. A team requiring local-only or
+    customer-hosted indexing should treat that as an unsupported deployment requirement
+    today.</p>
+
+    <h2>What the hosted service stores</h2>
+    <ul>
+      <li><strong>Derived repository graphs.</strong> File paths, symbol names and
+        kinds, imports, calls, relationships, generated summaries, counts, commit
+        identifiers and subjects, embeddings, and intent or reasoning recorded against
+        commits. Summaries, commit messages and recorded reasoning can quote or describe
+        code even though complete source files are not retained in the graph.</li>
+      <li><strong>Account and authentication data.</strong> Name, email address,
+        account plan, hashed browser sessions, hashed Context API keys and key metadata.</li>
+      <li><strong>Hosted conversations.</strong> Conversation messages needed to make
+        a thread available across devices.</li>
+      <li><strong>Settings and credentials.</strong> Preferences, model-provider keys
+        and Git-host grants. Reusable provider credentials are encrypted at rest with
+        key material held outside the database.</li>
+      <li><strong>Usage and activity records.</strong> Described separately below.</li>
+    </ul>
+
+    <h2>Data policy</h2>
+    <p><strong>Everything Novgraph holds is used to serve your own account, and
+    nothing else.</strong> The graph, recorded why-history, conversations, activity and
+    usage records exist to answer that account's queries, compute its architecture and
+    savings views, enforce its plan limits, diagnose failures and improve retrieval
+    quality for it. Every stored record is account-scoped and every query is filtered by
+    account.</p>
+    <ul>
+      <li><strong>We do not train models on your data.</strong> Your source, prompts,
+        conversations and graphs are not used to train or fine-tune any model, ours or a
+        third party's.</li>
+      <li><strong>We do not use one customer's data to improve another customer's
+        results.</strong> There is no shared or cross-account model, index or ranking
+        signal. A graph compounds only for the account that produced it.</li>
+      <li><strong>We do not sell or rent personal information</strong>, run advertising,
+        or load third-party analytics or tracking scripts on the website.</li>
+    </ul>
+    <p><strong>What leaves the graph, and what does not.</strong> An ordinary Context
+    API call is answered from your own stored projection and sends nothing to a third
+    party. Two features do send data onward, both to a provider you chose, under the
+    model key you supplied:</p>
+    <ul>
+      <li><strong>Relation enrichment during indexing</strong> runs only if you have
+        assigned a model key to the Novgraph enrichment role. When it runs, it sends
+        file text from the repository being indexed, truncated to roughly the first
+        8,000 characters per file, together with file paths, symbol names, signatures
+        and summaries, to your chosen provider so it can propose relationships the
+        parser cannot see. If you assign no such key, indexing produces structure,
+        why-history and co-change only, and no file text is sent anywhere.</li>
+      <li><strong>Chat and hosted agent runs</strong> send your message, the graph
+        context selected for it and, for an agent run, the tool results that run
+        produces, to your chosen provider. Those contents are governed by that
+        provider's terms and privacy policy.</li>
+    </ul>
+    <p>The embedding used to search recorded why-history is computed on Novaya's own
+    servers with a self-hosted model. That text is not sent to a third-party embedding
+    service.</p>
+    <p><strong>Access.</strong> No product surface exposes one account's graph,
+    conversations or activity to another account. The operational endpoints available to
+    Novaya return aggregate service statistics and recorded server errors, not customer
+    graph or conversation content. Access to the underlying systems is limited to
+    operating and supporting the service, and to what applicable law requires.</p>
+
+    <h2>Data retention</h2>
+    <p>Nothing in the list below has an automatic time-based expiry unless the entry
+    says so. Each item is held until you delete the codebase it belongs to, delete the
+    account, or use the specific control named for it.</p>
+    <ul>
+      <li><strong>Temporary repository checkout:</strong> for the duration of an index
+        job; removed when the job succeeds or fails.</li>
+      <li><strong>Derived graph and recorded why-history:</strong> retained until you
+        delete that codebase or delete the account. Deleting a codebase also cancels
+        that codebase's outstanding indexing and embedding jobs, so work already in
+        progress cannot repopulate the graph after deletion; see Graph deletion
+        policy.</li>
+      <li><strong>Derived embeddings, query-vector cache and search index:</strong>
+        retained with the codebase they were computed from, and deleted when that
+        codebase or the account is deleted. This includes the full-text search index
+        built over symbols and recorded why-history. These are deleted even though they
+        are not included in the portable graph export.</li>
+      <li><strong>Codebase inventory and device records:</strong> the codebase name,
+        repository origin URL and host, branch and commit identifier, coverage summary
+        and, for a graph pushed from a machine rather than a Git host, that device's
+        identifier and label. Retained until that codebase or the account is
+        deleted.</li>
+      <li><strong>Index-job records:</strong> retained until account deletion, including
+        after a job has finished, failed or been cancelled, and including the job's
+        repository URL and any error or report text. The Git-host credential copy that
+        an index worker receives when it claims a job is erased from that job record as
+        soon as the job leaves the queue.</li>
+      <li><strong>Hosted agent run records:</strong> a hosted agent run stores the task
+        text you submitted, the run's streamed event log, and any approval questions and
+        the decisions you gave. Because the event log records the run's tool calls and
+        their results, it can contain excerpts of repository content such as file
+        contents or differences. Retained until account deletion; there is currently no
+        per-run self-service deletion control.</li>
+      <li><strong>Conversations:</strong> retained until you delete one, clear all
+        conversations, or delete the account. Each conversation keeps only its most
+        recent 200 messages; older messages in that conversation are deleted as it
+        grows.</li>
+      <li><strong>Agent session and Context API call records:</strong> when an agent
+        opens a session against the hosted API, the record can include the agent name
+        and label, the codebase, a working-directory path from the machine it ran on and
+        a short task label, alongside per-call records described under Telemetry and
+        activity records. Retained until account deletion.</li>
+      <li><strong>Context API keys:</strong> retained until account deletion. Revoking a
+        key marks it revoked and stops it authenticating; the key record, including its
+        label, scope and revocation time, is kept so the key's history stays visible.
+        The plaintext key itself is never stored, only a hash.</li>
+      <li><strong>Git-host and model-provider credentials:</strong> retained until you
+        remove or replace them, disconnect the host, revoke access at the provider, or
+        delete the account. Deleting a single codebase does not remove the stored
+        Git-host grant.</li>
+      <li><strong>Account identity, settings and application activity:</strong> the
+        account email and name, preferences, model roles, entitlement and usage counters
+        and the activity ledger, retained until account deletion. There is currently no
+        separate self-service deletion control for the activity ledger.</li>
+      <li><strong>Sign-in codes and pending sign-in requests:</strong> expire ten
+        minutes after they are issued, and expired rows are removed. Deleting the
+        account also removes any outstanding sign-in codes for its email address.</li>
+      <li><strong>Browser sessions:</strong> expire after at most 30 days and can be
+        revoked sooner. Deleting the account removes every session record for it
+        immediately and signs the browser out.</li>
+      <li><strong>Records of a deletion:</strong> account deletion returns a receipt to
+        the browser at the time it runs. Novaya does not store that receipt, and the
+        activity ledger is erased along with the account, so the live service keeps no
+        itemized record of what a deleted account contained. Provider server logs are
+        covered separately below.</li>
+      <li><strong>Operational backups:</strong> the service keeps up to eight local
+        database restore points created approximately every six hours. Hosting-provider
+        disk snapshots may retain older database state under the provider's backup
+        schedule. Deleted data is not used to serve the product after deletion, but a
+        restore point taken before a deletion can still contain the deleted rows until
+        it ages out, and we do not currently promise a maximum time by which every
+        provider snapshot has expired.</li>
+      <li><strong>Server logs:</strong> Render may retain standard request and security
+        logs, including IP address and browser or client information, under its own
+        operational retention rules. Novaya does not currently publish a separate fixed
+        deletion period for those provider logs.</li>
+    </ul>
+
+    <h2>Telemetry and activity records</h2>
+    <p>For each Context API call, Novgraph can record the tool or verb, a short target
+    such as a file path, symbol or query label, timestamp, latency, success or failure,
+    returned-token estimate, deduplicated-token estimate, baseline-token estimate, and
+    the account and Context API key that made the call. We use these records to show
+    account activity and estimated context savings, enforce usage limits, diagnose
+    failures and improve retrieval quality. They do not contain complete source files,
+    but targets can reveal repository paths, symbol names or short query text.</p>
+    <p>Novaya does not run advertising and does not load third-party analytics or
+    tracking scripts on the website. There is currently no self-service opt-out from
+    service telemetry because it supports authentication, limits, reliability and the
+    usage information shown to the account owner.</p>
+
+    <h2>Authentication and credentials</h2>
+    <ul>
+      <li><strong>Dashboard sign-in:</strong> Google, GitHub, or a one-time code sent
+        by email. The browser receives an <code>httpOnly</code> session cookie valid for
+        up to 30 days. GitHub sign-in does not itself authorize repository access.</li>
+      <li><strong>Repository access:</strong> a separate GitHub or GitLab OAuth grant,
+        encrypted at rest. The exact scopes and operational use are described above.</li>
+      <li><strong>Context API access:</strong> revocable keys authenticated by hash.
+        The plaintext is shown only when a key is created or rotated. A key can be
+        limited to selected codebases, given an expiry or rate limit, or left
+        account-wide with no expiry.</li>
+      <li><strong>Model access:</strong> bring your own provider key. Stored hosted
+        keys are encrypted at rest and can be removed from settings.</li>
+    </ul>
+
+    <h2>Graph deletion policy</h2>
+    <p>Dropping a codebase from the dashboard deletes that codebase's graph structure,
+    summaries, relationships, embeddings and recorded why-history from the live
+    database. It also cancels outstanding indexing or embedding jobs for that codebase
+    and, when it is the last graph for that repository, removes the repository's
+    live-sync subscription so an old job or later webhook cannot recreate it. It does
+    not modify the repository at its Git host. If you deliberately
+    index the repository again later, Novgraph builds a fresh graph and establishes a
+    new live-sync subscription. The fresh index can rebuild structure from the
+    repository, but it cannot reconstruct reasoning that agents recorded only in
+    Novgraph. Dropping a graph does not by itself revoke the Git-host
+    grant, remove Context API keys or erase account-level activity; use the separate
+    controls for those records. Backup limitations are described under Data retention.</p>
+    <p>You can also delete individual conversations, clear all conversations, remove
+    model keys, revoke Context API keys, disconnect a Git host, or revoke the host grant
+    at the provider. The separate Delete account control removes the account and its
+    graphs, conversations, credentials, settings, sessions and application activity
+    from the live service. It also signs the browser out. An authorization granted at a
+    Git provider must still be revoked at that provider. Backup limitations are
+    described under Data retention.</p>
+
+    <h2>Graph and account export policy</h2>
+    <p>The self-service account export downloads account identity, preferences, masked
+    model-key metadata, model roles, connected-host names, device records, codebase
+    inventory and usage status. It does not include reusable credentials or source code.</p>
+    <p><strong>Each codebase has a separate self-service graph export.</strong> It is a
+    versioned JSON document containing codebase provenance, file and symbol metadata,
+    relationships, co-change edges, architecture hubs and recorded why-history. It does
+    not contain source files, reusable credentials, embedding vectors, query-vector
+    caches, or Novaya's proprietary ranking and graph-construction logic. Exporting a
+    graph does not delete or otherwise change it.</p>
+
+    <h2>Pricing and service limits</h2>
+    <p>A free account can connect up to five codebases and make up to 1,000 hosted
+    Context API calls in each 30-day account period. Plus and Pro increase those
+    limits. Monthly and annual subscriptions use the same 30-day allowance windows;
+    unused calls do not roll over. Re-indexing an existing codebase does not create an
+    additional codebase. Novaya does not meter or charge by tokens returned. Charges
+    from a model provider, Git host or other service you connect remain between you and
+    that provider.</p>
+
+    <h2>Payment and subscription data</h2>
+    <p><strong>Polar</strong> is Novaya's merchant of record and processes checkout,
+    payment methods, taxes, invoices, refunds, and subscription management. Polar may
+    collect your name, email, billing address, tax information, and payment details
+    under its own privacy policy. Novaya does not receive or store your complete card
+    number. We retain the Polar customer and subscription identifiers, selected plan,
+    subscription status and signed billing-event history needed to grant access,
+    prevent duplicate checkout, support cancellation through the paid period, and
+    reconcile account deletion.</p>
+
+    <h2>Your AI provider</h2>
+    <p>Querying the Novgraph Context API does not require a model-provider key. Nexus
+    model features are bring-your-own-key. Those hosted model calls originate from
+    Novaya's servers using the stored encrypted key; their contents go to the provider
+    you chose and are governed by that provider's terms and privacy policy. What is and
+    is not sent to a model provider, and the limits on how Novaya uses data held in the
+    graph, are described under Data policy.</p>
+
+    <h2>Service providers</h2>
+    <p>Our servers and websites are hosted on <strong>Render</strong>; the Context API
+    and indexing runner run in Render's Oregon region, in the United States, so data
+    processed by the hosted service is processed there wherever you are. Transactional
+    email, including sign-in codes, is sent through <strong>Resend</strong>. Beyond
+    those processors, <strong>Polar</strong> handles checkout and subscription records
+    as merchant of record. Data also goes to services you choose and connect, including
+    your Git host and model provider. We do not sell or rent personal information.</p>
+
+    <h2>Your choices and rights</h2>
+    <p>Depending on where you live, you may have rights under laws such as the GDPR or
+    CCPA. We honor valid requests to access, correct, export or delete personal data we
+    hold. Codebase graph export and live-service account deletion are available through
+    the separate self-service controls described above. Write to the contact address
+    below for other privacy requests.</p>
+
+    <h2>Children</h2>
+    <p>Novaya is not directed to children under 16, and we do not knowingly collect
+    their personal information.</p>
+
+    <h2>Changes</h2>
+    <p>We will update this policy as the product changes. Material changes will be
+    reflected by the effective date above and, where appropriate, noted in the
+    product or on this page.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: <a class="inline" href="mailto:shourya@trynovaya.com">shourya@trynovaya.com</a>.<br/>
+    Novaya is an independent software project (not a registered company).</p>
+
+    <footer>
+      <span>© 2026 Novaya</span>
+      <span><a class="inline" href="/terms.html">Terms of Service</a> · <a class="inline" href="/">Home</a></span>
+    </footer>
+  </div>
+</body>
+</html>

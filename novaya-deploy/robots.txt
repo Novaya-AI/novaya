@@ -1,0 +1,26 @@
+# Novaya — robots.txt
+# Allow all crawlers full access; point them to the sitemap.
+
+User-agent: *
+Allow: /
+
+# Major AI / answer engines (explicitly welcomed)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://trynovaya.com/sitemap.xml
