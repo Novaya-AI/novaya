@@ -79,6 +79,12 @@ indexes this repository with it. To release, bump `novaya/__init__.py` and push
 a `vX.Y.Z` tag; `.github/workflows/publish.yml` attaches the wheel to a GitHub
 Release.
 
+## Benchmarks, changes, contributing
+
+- [BENCHMARK.md](BENCHMARK.md): compression, latency and accuracy, measured on 0.1.7.
+- [CHANGELOG.md](CHANGELOG.md): releases. This repository was `Novaya-AI/novgraph` until 0.2.0.
+- [CONTRIBUTING.md](CONTRIBUTING.md): adding an agent, running the tests. [SECURITY.md](SECURITY.md): reporting a vulnerability.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
