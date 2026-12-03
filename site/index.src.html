@@ -2949,6 +2949,233 @@ html, body { transition: background-color .4s var(--ease), color .4s var(--ease)
   .docs-sec h2 { font-size: 21px; }
   .docs-end { padding: 24px 20px; }
 }
+
+/* ══ Design v2 (2026-12-03) ═══════════════════════════════════════════════
+   Monochrome. A black hero in both themes, flat hairline cards, one radius,
+   smaller display type. :root:is([data-theme],:not([data-theme])) matches both themes at the specificity of the
+   [data-theme="light"] rules above, so this layer wins by source order. */
+:root:is([data-theme],:not([data-theme])) {
+  --v2-radius: 14px;
+  --v2-line: #E7E7E7;
+  --v2-card: #FFFFFF;
+  --v2-card-hover: #FAFAFA;
+  --v2-ink: #0A0A0A;
+  --v2-mute: #6B6B6B;
+}
+:root:not([data-theme]) {
+  --v2-line: #1E1E1E;
+  --v2-card: #0A0A0A;
+  --v2-card-hover: #101010;
+  --v2-ink: #F5F5F5;
+  --v2-mute: #8C8C8C;
+}
+
+/* Hero ground: flat black, a faint grid and one soft light from above. */
+:root:is([data-theme],:not([data-theme])) .hero {
+  padding: 168px 24px 112px;
+  min-height: 0;
+  background: #000;
+}
+:root:is([data-theme],:not([data-theme])) .hero::before {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 0%, rgba(255,255,255,0.10), transparent 70%),
+    linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px) 0 0 / 64px 64px,
+    #000;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+:root:is([data-theme],:not([data-theme])) .hero-bg { display: none; }
+:root:is([data-theme],:not([data-theme])) .nodefield-hero { opacity: 0.38; }
+
+:root:is([data-theme],:not([data-theme])) .hero-content { max-width: 760px; margin: 0 auto; text-align: center; }
+:root:is([data-theme],:not([data-theme])) .hero-label {
+  display: inline-block;
+  font-family: var(--sans); font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.72);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px;
+  padding: 6px 14px;
+  margin: 0 0 28px;
+}
+:root:is([data-theme],:not([data-theme])) .hero h1 {
+  font-size: clamp(38px, 5.2vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  font-weight: 600;
+  margin: 0 0 22px;
+}
+:root:is([data-theme],:not([data-theme])) .hero h1 .gradient {
+  color: rgba(255,255,255,0.5);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+:root:is([data-theme],:not([data-theme])) .hero-sub {
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 auto;
+  color: rgba(255,255,255,0.62);
+}
+
+/* Install card on top, agents beneath: one centred column. */
+:root:is([data-theme],:not([data-theme])) .hero-install {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 600px;
+  margin: 44px auto 0;
+}
+:root:is([data-theme],:not([data-theme])) .access-card {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  text-align: left;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: var(--v2-radius);
+  padding: 24px 26px;
+  box-shadow: none;
+}
+:root:is([data-theme],:not([data-theme])) .hero .access-card,
+:root:is([data-theme],:not([data-theme])) .hero .hero-agent-badge {
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+}
+:root:is([data-theme],:not([data-theme])) .access-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+:root:is([data-theme],:not([data-theme])) .access-sub { font-size: 14px; line-height: 1.55; color: rgba(255,255,255,0.62); margin-bottom: 18px; }
+:root:is([data-theme],:not([data-theme])) .hero-cta,
+:root:is([data-theme],:not([data-theme])) .access-card .hero-cta {
+  display: inline-flex;
+  align-items: center;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid #FFFFFF;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+  transform: none;
+}
+:root:is([data-theme],:not([data-theme])) .hero-cta:hover { background: rgba(255,255,255,0.86); transform: none; }
+
+:root:is([data-theme],:not([data-theme])) .hero-agents { width: 100%; text-align: center; border-top: 0; padding-top: 0; }
+:root:is([data-theme],:not([data-theme])) .hero-agents::before { display: none; }
+:root:is([data-theme],:not([data-theme])) .hero-agents-label {
+  font-family: var(--sans); font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 14px;
+}
+:root:is([data-theme],:not([data-theme])) .hero-agent-badge {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.82);
+  box-shadow: none;
+}
+:root:is([data-theme],:not([data-theme])) .hero-agent-badge:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.04); }
+
+/* Cards everywhere below the hero: flat, hairline, one radius. */
+:root:is([data-theme],:not([data-theme])) .products { padding: 112px 24px 40px; }
+:root:is([data-theme],:not([data-theme])) .products-label {
+  font-family: var(--sans); font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v2-mute);
+  text-align: center;
+  margin-bottom: 28px;
+}
+:root:is([data-theme],:not([data-theme])) .products-grid { gap: 16px; }
+:root:is([data-theme],:not([data-theme])) .product-card,
+:root:is([data-theme],:not([data-theme])) .price-card,
+:root:is([data-theme],:not([data-theme])) .pricing-capabilities {
+  background: var(--v2-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius);
+  box-shadow: none;
+}
+:root:is([data-theme],:not([data-theme])) .product-card { padding: 36px; transition: border-color .2s var(--ease), background .2s var(--ease); }
+:root:is([data-theme],:not([data-theme])) .product-card:hover { background: var(--v2-card-hover); border-color: color-mix(in srgb, var(--v2-ink) 28%, transparent); transform: none; box-shadow: none; }
+:root:is([data-theme],:not([data-theme])) .product-card .product-name,
+:root:is([data-theme],:not([data-theme])) .product-card.nexus .product-name,
+:root:is([data-theme],:not([data-theme])) .product-card.acms .product-name,
+:root:is([data-theme],:not([data-theme])) .price-kicker {
+  font-family: var(--sans); font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v2-mute);
+}
+:root:is([data-theme],:not([data-theme])) .product-card h2 { font-size: 26px; line-height: 1.18; letter-spacing: -0.028em; font-weight: 600; }
+:root:is([data-theme],:not([data-theme])) .product-card .product-desc { font-size: 15px; line-height: 1.6; color: var(--v2-mute); }
+:root:is([data-theme],:not([data-theme])) .product-card .feature-dot,
+:root:is([data-theme],:not([data-theme])) .product-card.nexus .feature-dot,
+:root:is([data-theme],:not([data-theme])) .product-card.acms .feature-dot { width: 4px; height: 4px; border-radius: 0; background: var(--v2-ink); }
+:root:is([data-theme],:not([data-theme])) .product-feature { font-size: 14px; }
+:root:is([data-theme],:not([data-theme])) .product-card .product-link,
+:root:is([data-theme],:not([data-theme])) .product-card.nexus .product-link,
+:root:is([data-theme],:not([data-theme])) .product-card.acms .product-link {
+  color: var(--v2-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--v2-ink) 30%, transparent);
+  text-underline-offset: 4px;
+}
+
+:root:is([data-theme],:not([data-theme])) .pricing-head h2 { font-size: clamp(30px, 3.8vw, 44px); letter-spacing: -0.035em; font-weight: 600; }
+:root:is([data-theme],:not([data-theme])) .price-card h3 { font-size: 20px; font-weight: 600; }
+:root:is([data-theme],:not([data-theme])) .price-amount { letter-spacing: -0.04em; }
+:root:is([data-theme],:not([data-theme])) .price-action,
+:root:is([data-theme],:not([data-theme])) .price-card.featured .price-action {
+  background: var(--v2-ink);
+  color: var(--bg, #fff);
+  border: 1px solid var(--v2-ink);
+  border-radius: 8px;
+  font-weight: 600;
+}
+:root[data-theme="light"] .price-action,
+:root[data-theme="light"] .price-card.featured .price-action { color: #FFFFFF; }
+:root:not([data-theme]) .price-action,
+:root:not([data-theme]) .price-card.featured .price-action { color: #000000; }
+:root:is([data-theme],:not([data-theme])) .price-action:hover { opacity: 0.86; }
+
+@media (max-width: 900px) {
+  :root:is([data-theme],:not([data-theme])) .hero { padding: 132px 20px 88px; }
+  :root:is([data-theme],:not([data-theme])) .access-card { flex-direction: column; }
+  :root:is([data-theme],:not([data-theme])) .product-card { padding: 28px; }
+}
+:root:is([data-theme],:not([data-theme])) .hero-agent-list { justify-content: center; gap: 8px; }
+:root:is([data-theme],:not([data-theme])) .hero-agent-mcp {
+  display: inline-flex; align-items: center;
+  border: 1px dashed rgba(255,255,255,0.18); border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; color: rgba(255,255,255,0.5);
+}
+:root:is([data-theme],:not([data-theme])) .products-label { letter-spacing: 0.06em; font-size: 12px; }
+:root:is([data-theme],:not([data-theme])) .eyebrow {
+  font-family: var(--sans); font-weight: 500; font-size: 11.5px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--v2-mute);
+}
+:root:is([data-theme],:not([data-theme])) .nav.nav-over-hero {
+  background: rgba(0,0,0,0.86);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom-color: rgba(255,255,255,0.08);
+}
+:root:is([data-theme],:not([data-theme])) .nav.nav-over-hero.nav-top { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; }
+/* ══ end Design v2 ═════════════════════════════════════════════════════ */
   </style>
   <script>
     // Light is the default theme. Apply before paint to avoid a flash.
@@ -5612,23 +5839,16 @@ function AgentMark({ mark }) {
 
 function ConnectableAgents() {
   return (
-    <div style={{ marginTop: 26, paddingTop: 22, borderTop: '1px solid var(--line)' }}>
-      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase',
-        color: 'var(--ink-mute)', marginBottom: 12 }}>Connects to</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+    <div className="hero-agents">
+      <div className="hero-agents-label">Connects to</div>
+      <div className="hero-agent-list">
         {CONNECTABLE_AGENTS.map(({ name, mark }) => (
-          <span key={name} style={{ display: 'inline-flex', alignItems: 'center', gap: 8,
-            border: '1px solid var(--line)', background: 'var(--bg-card)', borderRadius: 20,
-            padding: '7px 14px 7px 11px', fontSize: 13, color: 'var(--ink-2)',
-            letterSpacing: '-0.01em' }}>
+          <span key={name} className="hero-agent-badge">
             <AgentMark mark={mark} />
             {name}
           </span>
         ))}
-        <span style={{ display: 'inline-flex', alignItems: 'center', border: '1px dashed var(--line)',
-          borderRadius: 20, padding: '7px 14px', fontSize: 13, color: 'var(--ink-mute)' }}>
-          + anything speaking MCP
-        </span>
+        <span className="hero-agent-mcp">+ anything speaking MCP</span>
       </div>
     </div>
   );
